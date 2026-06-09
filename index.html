@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Summer Las Vegas Poker Events</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>2026 Summer Las Vegas Poker Events</h1>
+    <div class="stats" id="stats">
+      <span class="stat-badge"><strong id="stat-count">0</strong> EVENTS</span>
+      <span class="stat-badge"><strong id="stat-total">$0</strong> TOTAL BUY-INS</span>
+      <span class="stat-badge stat-badge--accent"><strong id="stat-selected">0</strong> SELECTED</span>
+    </div>
+  </header>
+
+  <section class="filter-bar" id="filter-bar" aria-label="Filters">
+    <div class="filter-bar__head">
+      <button type="button" id="toggle-filters" class="btn btn--ghost" aria-expanded="true" aria-controls="filter-grid">
+        Hide Filters
+      </button>
+      <button type="button" id="reset-filters" class="btn btn--ghost">Reset Filters</button>
+      <label class="toggle">
+        <input type="checkbox" id="filter-hide-restarts" />
+        Hide Restarts
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="filter-late-reg" />
+        Late Registration only
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="filter-re-entry" />
+        Re-entries allowed only
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="filter-saved-only" />
+        Selected only
+      </label>
+    </div>
+
+    <div class="filter-grid" id="filter-grid">
+      <div class="filter">
+        <label for="filter-date-from">Date range</label>
+        <div class="filter__row">
+          <input type="date" id="filter-date-from" aria-label="From date" />
+          <span>to</span>
+          <input type="date" id="filter-date-to" aria-label="To date" />
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-search">Tournament / event search</label>
+        <input type="search" id="filter-search" placeholder="Search event name, series, notes..." />
+      </div>
+
+      <div class="filter" data-multiselect="casino">
+        <label>Casino</label>
+        <button type="button" class="multiselect-btn" data-target="casino">All casinos</button>
+        <div class="multiselect-panel" data-panel="casino" hidden></div>
+      </div>
+
+      <div class="filter" data-multiselect="series">
+        <label>Event type / series</label>
+        <button type="button" class="multiselect-btn" data-target="series">All series</button>
+        <div class="multiselect-panel" data-panel="series" hidden></div>
+      </div>
+
+      <div class="filter" data-multiselect="game">
+        <label>Game type</label>
+        <button type="button" class="multiselect-btn" data-target="game">All games</button>
+        <div class="multiselect-panel" data-panel="game" hidden></div>
+      </div>
+
+      <div class="filter" data-multiselect="special">
+        <label>Special</label>
+        <button type="button" class="multiselect-btn" data-target="special">Any</button>
+        <div class="multiselect-panel" data-panel="special" hidden></div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-buyin-min">Buy-in range ($)</label>
+        <div class="filter__row">
+          <input type="number" id="filter-buyin-min" min="0" placeholder="Min" />
+          <span>&ndash;</span>
+          <input type="number" id="filter-buyin-max" min="0" placeholder="Max" />
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-stack-min">Starting stack</label>
+        <div class="filter__row">
+          <input type="number" id="filter-stack-min" min="0" placeholder="Min" />
+          <span>&ndash;</span>
+          <input type="number" id="filter-stack-max" min="0" placeholder="Max" />
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-levels-min">Blind levels (minutes)</label>
+        <div class="filter__row">
+          <input type="number" id="filter-levels-min" min="0" placeholder="Min" />
+          <span>&ndash;</span>
+          <input type="number" id="filter-levels-max" min="0" placeholder="Max" />
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-spoints-min">S-Points</label>
+        <div class="filter__row">
+          <input type="number" id="filter-spoints-min" min="0" placeholder="Min" />
+          <span>&ndash;</span>
+          <input type="number" id="filter-spoints-max" min="0" placeholder="Max" />
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-rake-min">Rake %</label>
+        <div class="filter__row">
+          <input type="number" id="filter-rake-min" min="0" step="0.1" placeholder="Min" />
+          <span>&ndash;</span>
+          <input type="number" id="filter-rake-max" min="0" step="0.1" placeholder="Max" />
+        </div>
+      </div>
+
+      <div class="filter">
+        <label for="filter-guarantee-min">Guarantee ($)</label>
+        <div class="filter__row">
+          <input type="number" id="filter-guarantee-min" min="0" placeholder="Min" />
+          <span>&ndash;</span>
+          <input type="number" id="filter-guarantee-max" min="0" placeholder="Max" />
+        </div>
+        <label class="toggle toggle--inline">
+          <input type="checkbox" id="filter-guarantee-only" />
+          Only events with a guarantee
+        </label>
+      </div>
+
+      <div class="filter">
+        <label for="filter-time-of-day">Time of day</label>
+        <select id="filter-time-of-day">
+          <option value="">Any time</option>
+          <option value="morning">Morning (before 12pm)</option>
+          <option value="afternoon">Afternoon (12pm&ndash;5pm)</option>
+          <option value="evening">Evening (after 5pm)</option>
+          <option value="tbd">TBD</option>
+        </select>
+      </div>
+
+      <div class="filter" data-multiselect="days">
+        <label>Days of tournament</label>
+        <button type="button" class="multiselect-btn" data-target="days">Any length</button>
+        <div class="multiselect-panel" data-panel="days" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="table-wrap">
+      <table id="events-table">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" id="select-all" title="Select all visible" /></th>
+            <th data-sort="date" class="sortable">Date</th>
+            <th data-sort="casino" class="sortable">Casino</th>
+            <th data-sort="event" class="sortable">Event</th>
+            <th data-sort="buyin" class="sortable">Buy-in</th>
+            <th data-sort="levels" class="sortable">Levels</th>
+            <th data-sort="startTime" class="sortable">Start Time</th>
+            <th data-sort="stack" class="sortable">Start Stack</th>
+            <th data-sort="spoints" class="sortable">S-Points</th>
+            <th data-sort="guarantee" class="sortable">Guarantee</th>
+            <th class="col-info"></th>
+          </tr>
+        </thead>
+        <tbody id="events-tbody"></tbody>
+      </table>
+    </div>
+    <ul id="cards-list" class="cards-list" hidden></ul>
+    <div id="empty-state" class="empty-state" hidden>No events match the current filters. Try widening your search or hitting "Reset Filters".</div>
+  </main>
+
+  <footer class="selection-bar" id="selection-bar">
+    <span><strong id="selection-count">0</strong> event(s) selected</span>
+    <div class="selection-bar__actions">
+      <button type="button" id="clear-selection" class="btn btn--ghost">Clear selection</button>
+      <button type="button" id="export-csv" class="btn btn--primary">Export selected to CSV</button>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal__close" id="modal-close" aria-label="Close">&times;</button>
+      <h2 id="modal-title"></h2>
+      <dl class="modal__details" id="modal-details"></dl>
+      <p id="modal-notes" class="modal__notes"></p>
+      <a id="modal-structure-link" class="btn btn--primary" target="_blank" rel="noopener" hidden>View structure sheet</a>
+    </div>
+  </div>
+
+  <script src="data-source.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
